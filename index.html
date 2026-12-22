@@ -37,7 +37,10 @@ nav a:hover{color:#38bdf8}
 .fbtn.active,.fbtn:hover{background:var(--p);color:#fff;border-color:var(--p)}
 
 /* Tarjetas de productos */
-.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:1.3rem}
+.shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+@media(max-width:900px){.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}}
+@media(max-width:380px){.shop-grid{grid-template-columns:1fr}}
 .pcard{background:#fff;border:1px solid var(--b);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;position:relative;transition:.2s;box-shadow:0 3px 12px rgba(0,0,0,0.04)}
 .pcard:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(15,23,42,0.1)}
 .badge-out{position:absolute;top:10px;right:10px;background:#ef4444;color:#fff;font-size:.72rem;font-weight:700;padding:.25rem .6rem;border-radius:6px;z-index:2}
@@ -172,7 +175,7 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <h2 class="sec-title">Preguntas Frecuentes</h2>
 <p class="sec-sub">Información sobre envíos, pagos y materiales</p>
 <details><summary>¿Cuáles son los medios de pago?</summary><p>Aceptamos <strong>Transferencia bancaria / Alias</strong>, <strong>Link de pago de Mercado Pago</strong> y <strong>Efectivo</strong> al retirar por Córdoba Capital.</p></details>
-<details><summary>¿Cómo funcionan los envíos y retiros?</summary><p>En Córdoba Capital, las compras superiores a $35.000 tienen envío gratuito. También podés retirar personalmente o enviar tu propio cadete. Para el resto del país ofrecemos envio por Correo Argentino a domicilio o sucursal.</p></details>
+<details><summary>¿Cómo funcionan los envíos y retiros?</summary><p>En Córdoba Capital, las compras superiores a $35.000 tienen envío particular gratuito. También podés retirar personalmente o enviar tu propio cadete. Para el resto del país ofrecemos Correo Argentino a domicilio o sucursal.</p></details>
 <details><summary>¿Qué diferencia hay entre PLA y PETG?</summary><p>PLA es ideal para decoración, cortantes y llaveros. PETG soporta golpes, humedad y temperaturas altas.</p></details>
 </section>
 </main>
@@ -454,7 +457,7 @@ function selectedShipping() {
   const subtotal = cartSubtotal();
   if (!province || !mode) return { price: null, label: "Sin seleccionar" };
   if (mode === "local-free" || mode === "pickup" || mode === "buyer-cadet") {
-    return { price: 0, label: mode === "local-free" ? "Envío gratuito" : mode === "pickup" ? "Retiro personalmente" : "Retiro por cadete enviado por el comprador" };
+    return { price: 0, label: mode === "local-free" ? "Envío particular gratuito" : mode === "pickup" ? "Retiro personalmente" : "Retiro por cadete enviado por el comprador" };
   }
   const zone = PROVINCE_ZONE[province];
   if (!zone) return { price: null, label: "Sin tarifa" };
@@ -473,8 +476,8 @@ function updateShipping() {
   let note = "";
   if (province === "cordoba-capital") {
     if (subtotal > 35000) {
-      options += '<option value="local-free">Envío GRATIS (compras superiores a $35.000)</option>';
-      note = "¡Tu compra supera los $35.000! Podés recibirla con envío gratuito.";
+      options += '<option value="local-free">Envío particular GRATIS (compras superiores a $35.000)</option>';
+      note = "¡Tu compra supera los $35.000! Podés recibirla con envío particular gratuito.";
     } else {
       note = "En compras de hasta $35.000 no se ofrece envío gratuito. Podés retirar personalmente o enviar tu propio cadete.";
     }
@@ -483,7 +486,7 @@ function updateShipping() {
   } else if (province) {
     options += '<option value="correo-home">Correo Argentino – entrega a domicilio</option>';
     options += '<option value="correo-branch">Correo Argentino – retiro en sucursal</option>';
-    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg.";
+    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg. El importe final de Correo puede variar si verifica otras medidas o peso.";
   }
   shipEl.innerHTML = options;
   shipEl.disabled = !province;
