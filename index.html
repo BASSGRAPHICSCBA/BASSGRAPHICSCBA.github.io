@@ -72,6 +72,11 @@ canvas{width:100%;height:240px;background:#0f172a;border-radius:10px;margin-top:
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
 .btn-cart-stl{background:var(--p);color:#fff;border:none;padding:.85rem;border-radius:9px;font-weight:700;cursor:pointer;font-size:.92rem}
 .btn-wa{display:flex;align-items:center;justify-content:center;background:var(--wa);color:#fff;padding:.85rem;border-radius:9px;font-weight:700;text-decoration:none;font-size:.92rem;text-align:center}
+
+/* Cotizador de envíos BassGraphics */
+#cli-province,#cli-city,#cli-ship,#cli-name,#cli-pay{width:100%;padding:.6rem;border:1px solid var(--b);border-radius:8px;font-size:.92rem;background:#fff}
+#cli-ship:disabled{background:#f1f5f9;color:#64748b}
+
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:999;justify-content:flex-end}
 .drawer{background:#fff;width:100%;max-width:420px;height:100%;padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
 .citem{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--b);padding:.7rem 0;gap:.5rem}
@@ -179,7 +184,7 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <h2 class="sec-title">Preguntas Frecuentes</h2>
 <p class="sec-sub">Información sobre envíos, pagos y materiales</p>
 <details><summary>¿Cuáles son los medios de pago?</summary><p>Aceptamos <strong>Transferencia bancaria / Alias</strong>, <strong>Link de pago de Mercado Pago</strong> y <strong>Efectivo</strong> al retirar por Córdoba Capital.</p></details>
-<details><summary>¿Cómo funcionan los envíos y retiros?</summary><p>Retiro sin cargo en <strong>Córdoba Capital</strong>, cadetería en el día dentro de la ciudad, y envíos a todo el país por Correo Argentino o Andreani.</p></details>
+<details><summary>¿Cómo funcionan los envíos y retiros?</summary><p>En Córdoba Capital, las compras superiores a $35.000 tienen envío particular gratuito. También podés retirar personalmente o enviar tu propio cadete. Para el resto del país ofrecemos Correo Argentino a domicilio o sucursal.</p></details>
 <details><summary>¿Qué diferencia hay entre PLA y PETG?</summary><p>PLA es ideal para decoración, cortantes y llaveros. PETG soporta golpes, humedad y temperaturas altas.</p></details>
 </section>
 </main>
@@ -207,10 +212,16 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <div id="cart-items" style="margin-top:.8rem"></div>
 </div>
 <div style="border-top:1px solid var(--b);padding-top:1rem;margin-top:1rem">
-<div style="font-size:1.25rem;font-weight:800;margin-bottom:.8rem">Total: <span id="cart-total">$0</span></div>
 <div class="fg"><label>Tu Nombre</label><input id="cli-name" placeholder="Ej: Juan Pérez"></div>
-<div class="fg"><label>Entrega</label><select id="cli-ship"><option>Retiro en Córdoba Capital</option><option>Envío por Cadetería (Córdoba)</option><option>Envío Correo Argentino / Andreani</option></select></div>
+<div class="fg"><label>Provincia / destino</label><select id="cli-province" onchange="updateShipping()"><option value="">Seleccioná tu destino</option><option value="cordoba-capital">Córdoba Capital</option><option value="Buenos Aires">Buenos Aires</option><option value="CABA">Ciudad Autónoma de Buenos Aires</option><option value="cordoba-interior">Córdoba (interior)</option><option value="Catamarca">Catamarca</option><option value="Chaco">Chaco</option><option value="Chubut">Chubut</option><option value="Corrientes">Corrientes</option><option value="Entre Ríos">Entre Ríos</option><option value="Formosa">Formosa</option><option value="Jujuy">Jujuy</option><option value="La Pampa">La Pampa</option><option value="La Rioja">La Rioja</option><option value="Mendoza">Mendoza</option><option value="Misiones">Misiones</option><option value="Neuquén">Neuquén</option><option value="Río Negro">Río Negro</option><option value="Salta">Salta</option><option value="San Juan">San Juan</option><option value="San Luis">San Luis</option><option value="Santa Cruz">Santa Cruz</option><option value="Santa Fe">Santa Fe</option><option value="Santiago del Estero">Santiago del Estero</option><option value="Tierra del Fuego">Tierra del Fuego</option><option value="Tucumán">Tucumán</option></select></div>
+<div class="fg"><label>Localidad (opcional)</label><input id="cli-city" placeholder="Ej: Villa María, Rosario, etc."></div>
+<div class="fg"><label>Modalidad de entrega</label><select id="cli-ship" onchange="updateShipping()" disabled><option value="">Primero seleccioná el destino</option></select><div id="shipping-note" class="pdet" style="margin-top:.4rem"></div></div>
 <div class="fg"><label>Forma de Pago</label><select id="cli-pay"><option>Transferencia Bancaria / Alias</option><option>Link de Pago Mercado Pago</option><option>Efectivo al retirar en Córdoba</option></select></div>
+<div style="background:#f1f5f9;padding:.8rem;border-radius:9px;margin-bottom:.8rem;font-size:.92rem">
+<div style="display:flex;justify-content:space-between"><span>Subtotal productos</span><strong id="cart-subtotal">$0</strong></div>
+<div style="display:flex;justify-content:space-between"><span>Envío</span><strong id="cart-shipping">A calcular</strong></div>
+<div style="display:flex;justify-content:space-between;font-size:1.15rem;margin-top:.45rem;padding-top:.45rem;border-top:1px solid #cbd5e1"><strong>Total</strong><strong id="cart-total">$0</strong></div>
+</div>
 <button type="button" class="btn-wa" style="width:100%;border:none;cursor:pointer;font-size:1rem" onclick="checkoutWA()">📲 Finalizar Pedido por WhatsApp</button>
 </div>
 </div>
@@ -400,15 +411,85 @@ function saveCart() {
   renderCart();
 }
 
+function cartSubtotal() {
+  return cart.reduce(function(total, item) { return total + item.price * item.qty; }, 0);
+}
+
 function renderCart() {
   const box = document.getElementById("cart-items");
-  if (!cart.length) { box.innerHTML = "<p style='color:#64748b'>Tu carrito está vacío.</p>"; document.getElementById("cart-total").innerText = "$0"; return; }
-  let tot = 0;
-  box.innerHTML = cart.map(function(c, i) {
-    tot += c.price * c.qty;
-    return '<div class="citem"><div><strong>' + c.name + '</strong><br>$' + c.price.toLocaleString("es-AR") + ' x ' + c.qty + ' un.</div><button type="button" class="del-btn" onclick="remCart(' + i + ')">✕</button></div>';
-  }).join("");
-  document.getElementById("cart-total").innerText = "$" + tot.toLocaleString("es-AR");
+  const subtotal = cartSubtotal();
+  if (!cart.length) {
+    box.innerHTML = "<p style='color:#64748b'>Tu carrito está vacío.</p>";
+  } else {
+    box.innerHTML = cart.map(function(c, i) {
+      return '<div class="citem"><div><strong>' + c.name + '</strong><br>$' + c.price.toLocaleString("es-AR") + ' x ' + c.qty + ' un.</div><button type="button" class="del-btn" onclick="remCart(' + i + ')">✕</button></div>';
+    }).join("");
+  }
+  const subtotalEl = document.getElementById("cart-subtotal");
+  if (subtotalEl) subtotalEl.innerText = "$" + subtotal.toLocaleString("es-AR");
+  updateShipping();
+}
+
+const SHIPPING_ZONES = {
+  zone1: { domicilio: 13000, sucursal: 10300 },
+  zone2: { domicilio: 14700, sucursal: 11600 },
+  zone3: { domicilio: 14900, sucursal: 12700 }
+};
+const PROVINCE_ZONE = {
+  "Buenos Aires":"zone1", "CABA":"zone1", "cordoba-interior":"zone1", "Entre Ríos":"zone1", "La Pampa":"zone1", "Santa Fe":"zone1",
+  "Catamarca":"zone2", "Chaco":"zone2", "Corrientes":"zone2", "Formosa":"zone2", "La Rioja":"zone2", "Mendoza":"zone2", "Misiones":"zone2", "Neuquén":"zone2", "Río Negro":"zone2", "San Juan":"zone2", "San Luis":"zone2", "Santiago del Estero":"zone2", "Tucumán":"zone2",
+  "Chubut":"zone3", "Jujuy":"zone3", "Salta":"zone3", "Santa Cruz":"zone3", "Tierra del Fuego":"zone3"
+};
+
+function money(value) { return "$" + Number(value || 0).toLocaleString("es-AR"); }
+
+function selectedShipping() {
+  const province = document.getElementById("cli-province").value;
+  const mode = document.getElementById("cli-ship").value;
+  const subtotal = cartSubtotal();
+  if (!province || !mode) return { price: null, label: "Sin seleccionar" };
+  if (mode === "local-free" || mode === "pickup" || mode === "buyer-cadet") {
+    return { price: 0, label: mode === "local-free" ? "Envío particular gratuito" : mode === "pickup" ? "Retiro personalmente" : "Retiro por cadete enviado por el comprador" };
+  }
+  const zone = PROVINCE_ZONE[province];
+  if (!zone) return { price: null, label: "Sin tarifa" };
+  const delivery = mode === "correo-home" ? "domicilio" : "sucursal";
+  return { price: SHIPPING_ZONES[zone][delivery], label: mode === "correo-home" ? "Correo Argentino – domicilio" : "Correo Argentino – sucursal" };
+}
+
+function updateShipping() {
+  const provinceEl = document.getElementById("cli-province");
+  const shipEl = document.getElementById("cli-ship");
+  if (!provinceEl || !shipEl) return;
+  const province = provinceEl.value;
+  const subtotal = cartSubtotal();
+  const previous = shipEl.value;
+  let options = '<option value="">Seleccioná una modalidad</option>';
+  let note = "";
+  if (province === "cordoba-capital") {
+    if (subtotal > 35000) {
+      options += '<option value="local-free">Envío particular GRATIS (compras superiores a $35.000)</option>';
+      note = "¡Tu compra supera los $35.000! Podés recibirla con envío particular gratuito.";
+    } else {
+      note = "En compras de hasta $35.000 no se ofrece envío gratuito. Podés retirar personalmente o enviar tu propio cadete.";
+    }
+    options += '<option value="pickup">Retiro personalmente – sin cargo</option>';
+    options += '<option value="buyer-cadet">Retiro por cadete enviado por el comprador</option>';
+  } else if (province) {
+    options += '<option value="correo-home">Correo Argentino – entrega a domicilio</option>';
+    options += '<option value="correo-branch">Correo Argentino – retiro en sucursal</option>';
+    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg e incluye el 10% adicional. El importe final de Correo puede variar si verifica otras medidas o peso.";
+  }
+  shipEl.innerHTML = options;
+  shipEl.disabled = !province;
+  if (previous && Array.from(shipEl.options).some(function(o) { return o.value === previous; })) shipEl.value = previous;
+  const noteEl = document.getElementById("shipping-note");
+  if (noteEl) noteEl.innerText = note;
+  const selected = selectedShipping();
+  const shippingEl = document.getElementById("cart-shipping");
+  const totalEl = document.getElementById("cart-total");
+  if (shippingEl) shippingEl.innerText = !cart.length || selected.price === null ? "A calcular" : selected.price === 0 ? "GRATIS" : money(selected.price);
+  if (totalEl) totalEl.innerText = money(!cart.length ? 0 : selected.price === null ? subtotal : subtotal + selected.price);
 }
 
 function remCart(i) { cart.splice(i, 1); saveCart(); }
@@ -417,15 +498,20 @@ function closeCart() { document.getElementById("modal").style.display = "none"; 
 
 function checkoutWA() {
   if (!cart.length) return alert("Agregá al menos un producto al carrito.");
+  const province = document.getElementById("cli-province").value;
+  const mode = document.getElementById("cli-ship").value;
+  if (!province || !mode) return alert("Seleccioná la provincia y la modalidad de entrega.");
   const name = document.getElementById("cli-name").value.trim() || "Cliente";
-  const ship = document.getElementById("cli-ship").value;
+  const city = document.getElementById("cli-city").value.trim();
   const pay = document.getElementById("cli-pay").value;
-  let tot = 0;
-  const lines = cart.map(function(c) { tot += c.price * c.qty; return "• " + c.qty + "x " + c.name + " ($" + (c.price * c.qty).toLocaleString("es-AR") + ")"; }).join("\n");
-  const msg = "Hola! Quiero confirmar este pedido de la Tienda 3D:\n\nCliente: " + name + "\nDetalle:\n" + lines + "\n\nTotal: $" + tot.toLocaleString("es-AR") + "\nEntrega: " + ship + "\nPago: " + pay;
+  const shipping = selectedShipping();
+  if (shipping.price === null) return alert("No pudimos calcular el envío. Revisá el destino seleccionado.");
+  const subtotal = cartSubtotal();
+  const lines = cart.map(function(c) { return "• " + c.qty + "x " + c.name + " (" + money(c.price * c.qty) + ")"; }).join("\n");
+  const provinceName = province === "cordoba-capital" ? "Córdoba Capital" : province === "cordoba-interior" ? "Córdoba (interior)" : province;
+  const msg = "Hola! Quiero confirmar este pedido de BassGraphics:\n\nCliente: " + name + "\nDestino: " + provinceName + (city ? " – " + city : "") + "\nDetalle:\n" + lines + "\n\nSubtotal productos: " + money(subtotal) + "\nEntrega: " + shipping.label + "\nCosto de envío: " + (shipping.price === 0 ? "GRATIS / sin cargo para BassGraphics" : money(shipping.price)) + "\nTOTAL: " + money(subtotal + shipping.price) + "\nPago: " + pay;
   window.open("https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg), "_blank");
 }
-
 let volCm3 = 0, dim = { x: 0, y: 0, z: 0 }, fname = "", tris = new Array(), animId = null, lastUnitPrice = 0;
 const drop = document.getElementById("drop"), finput = document.getElementById("finput");
 drop.onclick = function() { finput.click(); };
@@ -537,7 +623,7 @@ document.getElementById("uprice").innerText = "Unitario: $" + lastUnitPrice.toLo
 document.getElementById("tprice").innerText = "$" + tot.toLocaleString("es-AR");
 document.getElementById("test").innerText = "Tiempo est.: " + hs.toFixed(1) + " hs | " + qty + " un.";
 const msg = "Hola! Cotize en la web:\n- Archivo: " + fname + "\n- Medidas: " + dim.x + "x" + dim.y + "x" + dim.z + " mm\n- Material: " + mat + " (" + col + ")\n- Relleno: " + (inf * 100) + "%\n- Cantidad: " + qty + " un.\n- Total: $" + tot.toLocaleString("es-AR");
-document.getElementById("wabtn").href = "https://wa.me/3516315209?text=" + WA_PHONE + "?text=" + encodeURIComponent(msg);
+document.getElementById("wabtn").href = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg);
 }
 
 function addStlToCart() {
