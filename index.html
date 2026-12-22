@@ -212,10 +212,20 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <div id="cart-items" style="margin-top:.8rem"></div>
 </div>
 <div style="border-top:1px solid var(--b);padding-top:1rem;margin-top:1rem">
-<div class="fg"><label>Tu Nombre</label><input id="cli-name" placeholder="Ej: Juan Pérez"></div>
-<div class="fg"><label>Provincia / destino</label><select id="cli-province" onchange="updateShipping()"><option value="">Seleccioná tu destino</option><option value="cordoba-capital">Córdoba Capital</option><option value="Buenos Aires">Buenos Aires</option><option value="CABA">Ciudad Autónoma de Buenos Aires</option><option value="cordoba-interior">Córdoba (interior)</option><option value="Catamarca">Catamarca</option><option value="Chaco">Chaco</option><option value="Chubut">Chubut</option><option value="Corrientes">Corrientes</option><option value="Entre Ríos">Entre Ríos</option><option value="Formosa">Formosa</option><option value="Jujuy">Jujuy</option><option value="La Pampa">La Pampa</option><option value="La Rioja">La Rioja</option><option value="Mendoza">Mendoza</option><option value="Misiones">Misiones</option><option value="Neuquén">Neuquén</option><option value="Río Negro">Río Negro</option><option value="Salta">Salta</option><option value="San Juan">San Juan</option><option value="San Luis">San Luis</option><option value="Santa Cruz">Santa Cruz</option><option value="Santa Fe">Santa Fe</option><option value="Santiago del Estero">Santiago del Estero</option><option value="Tierra del Fuego">Tierra del Fuego</option><option value="Tucumán">Tucumán</option></select></div>
-<div class="fg"><label>Localidad (opcional)</label><input id="cli-city" placeholder="Ej: Villa María, Rosario, etc."></div>
-<div class="fg"><label>Modalidad de entrega</label><select id="cli-ship" onchange="updateShipping()" disabled><option value="">Primero seleccioná el destino</option></select><div id="shipping-note" class="pdet" style="margin-top:.4rem"></div></div>
+<div class="fg"><label>Nombre y apellido *</label><input id="cli-name" placeholder="Ej: Juan Pérez" autocomplete="name" required></div>
+<div class="fg"><label>Número de documento (DNI) <span id="dni-required-mark">*</span></label><input id="cli-dni" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 30123456" maxlength="10" required><small style="color:#64748b">Necesario para retirar envíos en sucursal de Correo Argentino.</small></div>
+<div class="fg"><label>Teléfono de contacto *</label><input id="cli-phone" type="tel" placeholder="Ej: 351 123 4567" autocomplete="tel" required></div>
+<div class="fg"><label>Provincia / destino *</label><select id="cli-province" onchange="updateShipping()"><option value="">Seleccioná tu destino</option><option value="cordoba-capital">Córdoba Capital</option><option value="Buenos Aires">Buenos Aires</option><option value="CABA">Ciudad Autónoma de Buenos Aires</option><option value="cordoba-interior">Córdoba (interior)</option><option value="Catamarca">Catamarca</option><option value="Chaco">Chaco</option><option value="Chubut">Chubut</option><option value="Corrientes">Corrientes</option><option value="Entre Ríos">Entre Ríos</option><option value="Formosa">Formosa</option><option value="Jujuy">Jujuy</option><option value="La Pampa">La Pampa</option><option value="La Rioja">La Rioja</option><option value="Mendoza">Mendoza</option><option value="Misiones">Misiones</option><option value="Neuquén">Neuquén</option><option value="Río Negro">Río Negro</option><option value="Salta">Salta</option><option value="San Juan">San Juan</option><option value="San Luis">San Luis</option><option value="Santa Cruz">Santa Cruz</option><option value="Santa Fe">Santa Fe</option><option value="Santiago del Estero">Santiago del Estero</option><option value="Tierra del Fuego">Tierra del Fuego</option><option value="Tucumán">Tucumán</option></select></div>
+<div class="fg"><label>Localidad *</label><input id="cli-city" placeholder="Ej: Villa María, Rosario, etc." autocomplete="address-level2"></div>
+<div class="fg"><label>Modalidad de entrega *</label><select id="cli-ship" onchange="updateShipping()" disabled><option value="">Primero seleccioná el destino</option></select><div id="shipping-note" class="pdet" style="margin-top:.4rem"></div></div>
+<div id="shipping-address-fields" style="display:none;border:1px solid var(--b);border-radius:10px;padding:.8rem;margin-bottom:.8rem">
+<strong style="display:block;margin-bottom:.65rem">📦 Dirección de entrega</strong>
+<div class="fg"><label>Calle *</label><input id="cli-street" placeholder="Ej: Av. Colón" autocomplete="address-line1"></div>
+<div class="fg"><label>Altura / número *</label><input id="cli-number" placeholder="Ej: 1234" autocomplete="address-line2"></div>
+<div class="fg"><label>Piso / departamento (opcional)</label><input id="cli-floor" placeholder="Ej: Piso 2, Depto. B"></div>
+<div class="fg"><label>Código postal *</label><input id="cli-postal" placeholder="Ej: X5000ABC" autocomplete="postal-code"></div>
+<div class="fg"><label>Referencias para la entrega (opcional)</label><input id="cli-reference" placeholder="Ej: portón negro, entre calles..."></div>
+</div>
 <div class="fg"><label>Forma de Pago</label><select id="cli-pay"><option>Transferencia Bancaria / Alias</option><option>Link de Pago Mercado Pago</option><option>Efectivo al retirar en Córdoba</option></select></div>
 <div style="background:#f1f5f9;padding:.8rem;border-radius:9px;margin-bottom:.8rem;font-size:.92rem">
 <div style="display:flex;justify-content:space-between"><span>Subtotal productos</span><strong id="cart-subtotal">$0</strong></div>
@@ -483,6 +493,14 @@ function updateShipping() {
   shipEl.innerHTML = options;
   shipEl.disabled = !province;
   if (previous && Array.from(shipEl.options).some(function(o) { return o.value === previous; })) shipEl.value = previous;
+  const addressFields = document.getElementById("shipping-address-fields");
+  const addressRequired = shipEl.value === "correo-home" || shipEl.value === "local-free";
+  const dniInput = document.getElementById("cli-dni");
+  const dniMark = document.getElementById("dni-required-mark");
+  const dniRequired = shipEl.value === "correo-branch";
+  if (dniInput) dniInput.required = dniRequired;
+  if (dniMark) dniMark.textContent = dniRequired ? "* obligatorio para retiro en sucursal" : "(recomendado)";
+  if (addressFields) addressFields.style.display = addressRequired ? "block" : "none";
   const noteEl = document.getElementById("shipping-note");
   if (noteEl) noteEl.innerText = note;
   const selected = selectedShipping();
@@ -501,15 +519,30 @@ function checkoutWA() {
   const province = document.getElementById("cli-province").value;
   const mode = document.getElementById("cli-ship").value;
   if (!province || !mode) return alert("Seleccioná la provincia y la modalidad de entrega.");
-  const name = document.getElementById("cli-name").value.trim() || "Cliente";
+  const name = document.getElementById("cli-name").value.trim();
+  const dni = document.getElementById("cli-dni").value.trim();
+  const phone = document.getElementById("cli-phone").value.trim();
   const city = document.getElementById("cli-city").value.trim();
+  const street = document.getElementById("cli-street").value.trim();
+  const number = document.getElementById("cli-number").value.trim();
+  const floor = document.getElementById("cli-floor").value.trim();
+  const postal = document.getElementById("cli-postal").value.trim();
+  const reference = document.getElementById("cli-reference").value.trim();
   const pay = document.getElementById("cli-pay").value;
   const shipping = selectedShipping();
+  if (!name) return alert("Ingresá el nombre y apellido del destinatario.");
+  if (mode === "correo-branch" && !dni) return alert("Ingresá el número de DNI para retirar el envío en sucursal.");
+  if (dni && !/^\d{7,8}$/.test(dni.replace(/[.\s-]/g, ""))) return alert("Revisá el número de DNI: debe contener 7 u 8 dígitos.");
+  if (!phone) return alert("Ingresá un teléfono de contacto.");
+  if (!province || !city || !mode) return alert("Completá provincia, localidad y modalidad de entrega.");
   if (shipping.price === null) return alert("No pudimos calcular el envío. Revisá el destino seleccionado.");
+  const needsAddress = mode === "correo-home" || mode === "local-free";
+  if (needsAddress && (!street || !number || !postal)) return alert("Para la entrega a domicilio completá calle, altura y código postal.");
   const subtotal = cartSubtotal();
   const lines = cart.map(function(c) { return "• " + c.qty + "x " + c.name + " (" + money(c.price * c.qty) + ")"; }).join("\n");
   const provinceName = province === "cordoba-capital" ? "Córdoba Capital" : province === "cordoba-interior" ? "Córdoba (interior)" : province;
-  const msg = "Hola! Quiero confirmar este pedido de BassGraphics:\n\nCliente: " + name + "\nDestino: " + provinceName + (city ? " – " + city : "") + "\nDetalle:\n" + lines + "\n\nSubtotal productos: " + money(subtotal) + "\nEntrega: " + shipping.label + "\nCosto de envío: " + (shipping.price === 0 ? "GRATIS / sin cargo para BassGraphics" : money(shipping.price)) + "\nTOTAL: " + money(subtotal + shipping.price) + "\nPago: " + pay;
+  const address = needsAddress ? "\nDirección: " + street + " " + number + (floor ? ", " + floor : "") + "\nCódigo postal: " + postal + (reference ? "\nReferencias: " + reference : "") : "";
+  const msg = "Hola! Quiero confirmar este pedido de BassGraphics:\n\nDestinatario: " + name + (dni ? "\nDNI: " + dni.replace(/[.\s-]/g, "") : "") + "\nTeléfono: " + phone + "\nDestino: " + provinceName + " – " + city + address + "\nDetalle:\n" + lines + "\n\nSubtotal productos: " + money(subtotal) + "\nEntrega: " + shipping.label + "\nCosto de envío: " + (shipping.price === 0 ? "GRATIS / sin cargo para BassGraphics" : money(shipping.price)) + "\nTOTAL: " + money(subtotal + shipping.price) + "\nPago: " + pay;
   window.open("https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg), "_blank");
 }
 let volCm3 = 0, dim = { x: 0, y: 0, z: 0 }, fname = "", tris = new Array(), animId = null, lastUnitPrice = 0;
