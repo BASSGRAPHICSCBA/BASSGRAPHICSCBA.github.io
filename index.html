@@ -152,32 +152,20 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <!-- COTIZAR CON FOTO / IDEA -->
 <section id="pedir-foto" style="margin-top:3rem;background:#fff;border:1px solid var(--b);border-radius:16px;padding:2rem;box-shadow:0 4px 16px rgba(0,0,0,0.04)">
 <h2 class="sec-title">¿No tenés archivo .STL? ¡Mandanos una foto!</h2>
-<p class="sec-sub">Si viste una idea en internet o querés replicar un repuesto, subí la imagen y te lo cotizamos</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center" class="qgrid">
-<div>
-<div class="drop" id="img-drop" onclick="document.getElementById('custom-img').click()">
-<strong>📸 Tocá acá para elegir o sacar una foto</strong>
-<p style="font-size:.85rem;color:#64748b">Formatos JPG, PNG o WEBP</p>
-<input type="file" id="custom-img" accept="image/*" hidden onchange="previewCustomImg(this)">
-</div>
-<div id="custom-preview" style="margin-top:1rem;text-align:center;display:none">
-<img id="custom-img-tag" style="max-height:200px;max-width:100%;border-radius:10px;border:1px solid #cbd5e1">
-</div>
-</div>
-<div>
+<p class="sec-sub">Contanos qué necesitás y enviá la foto de referencia directamente por WhatsApp.</p>
+<div style="max-width:650px;margin:0 auto">
 <div class="fg">
-<label>¿Qué artículo es y qué medidas aproximadas necesitás?</label>
-<input id="custom-desc" placeholder="Ej: Soporte de auriculares de aprox. 20 cm de alto">
+<label for="custom-desc"><strong>¿Qué artículo es y qué medidas aproximadas necesitás?</strong></label>
+<textarea id="custom-desc" rows="3" placeholder="Ej: Soporte de auriculares de aproximadamente 20 cm de alto" style="width:100%;padding:.85rem;border:1px solid var(--b);border-radius:9px;font:inherit;resize:vertical"></textarea>
 </div>
 <div class="fg">
-<label>Cantidad aproximada</label>
-<input type="number" id="custom-qty" value="1" min="1">
+<label for="custom-qty">Cantidad</label>
+<input type="number" id="custom-qty" value="1" min="1" step="1">
 </div>
 <button type="button" class="btn-wa" style="width:100%;border:none;cursor:pointer;font-size:1rem" onclick="sendCustomImgWA()">
-📲 Enviar foto y consulta por WhatsApp
+📲 Enviar consulta por WhatsApp
 </button>
-<p style="font-size:.78rem;color:#64748b;margin-top:.5rem;text-align:center">En celular adjunta la imagen directo. En PC pegala en el chat con Ctrl + V.</p>
-</div>
+<p style="font-size:.82rem;color:#64748b;margin-top:.65rem;text-align:center">Al abrirse el chat, adjuntá allí la foto de referencia y enviá tu consulta.</p>
 </div>
 </section>
 <section id="faq" style="margin-top:4rem;max-width:780px;margin-inline:auto">
@@ -689,47 +677,22 @@ cart.push({ id: Date.now(), name: "Impresion 3D: " + fname + " (" + mat + " - " 
 saveCart(); openCart();
 }
 
-let customFile = null;
-
-function previewCustomImg(input) {
-  if (!input.files || !input.files[0]) return;
-  customFile = input.files[0];
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    document.getElementById("custom-img-tag").src = e.target.result;
-    document.getElementById("custom-preview").style.display = "block";
-  };
-  reader.readAsDataURL(customFile);
-}
-
-async function sendCustomImgWA() {
-  const IMGBB_KEY = "07691f3143f06b842668ec7ba641894e";
-  const desc = document.getElementById("custom-desc").value.trim() || "Artículo según imagen adjunta";
-  const qty = document.getElementById("custom-qty").value || "1";
-  const btn = event.target;
-  const origText = btn.innerText;
-  let imgUrl = "";
-
-  if (customFile && IMGBB_KEY !== "07691f3143f06b842668ec7ba641894e") {
-    try {
-      btn.innerText = "⏳ Subiendo imagen...";
-      btn.disabled = true;
-      const fd = new FormData();
-      fd.append("image", customFile);
-      const res = await fetch("https://imgbb.com" + IMGBB_KEY, { method: "POST", body: fd });
-      const data = await res.json();
-      if (data && data.data && data.data.url) imgUrl = data.data.url;
-    } catch (e) {}
-    btn.innerText = origText;
-    btn.disabled = false;
+function sendCustomImgWA() {
+  const desc = document.getElementById("custom-desc").value.trim();
+  const qtyInput = document.getElementById("custom-qty");
+  const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+  if (!desc) {
+    alert("Por favor, describí qué artículo necesitás y sus medidas aproximadas.");
+    document.getElementById("custom-desc").focus();
+    return;
   }
 
-  let msg = "Hola! Quiero cotizar una impresión 3D a partir de una imagen:\n• Detalle: " + desc + "\n• Cantidad: " + qty + " un.";
-  if (imgUrl) msg += "\n• Imagen de referencia: " + imgUrl;
-
+  const msg = "Hola! Quiero consultar por un artículo personalizado de impresión 3D.\n• Artículo y medidas aproximadas: " + desc + "\n• Cantidad: " + qty + " unidad(es).\n\nVoy a adjuntar una foto de referencia en este chat.";
   const barra = String.fromCharCode(47);
-  window.open("https:" + barra + barra + "wa.me" + barra + WA_PHONE + "?text=" + encodeURIComponent(msg), "_blank");
+  const url = "https:" + barra + barra + "wa.me" + barra + WA_PHONE + "?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
 }
+
 </script>
 </body>
 </html>
