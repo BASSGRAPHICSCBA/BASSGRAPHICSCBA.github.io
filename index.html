@@ -454,7 +454,7 @@ function selectedShipping() {
   const subtotal = cartSubtotal();
   if (!province || !mode) return { price: null, label: "Sin seleccionar" };
   if (mode === "local-free" || mode === "pickup" || mode === "buyer-cadet") {
-    return { price: 0, label: mode === "local-free" ? "Envío particular gratuito" : mode === "pickup" ? "Retiro personalmente" : "Retiro por cadete enviado por el comprador" };
+    return { price: 0, label: mode === "local-free" ? "Envío gratuito" : mode === "pickup" ? "Retiro personalmente" : "Retiro por cadete enviado por el comprador" };
   }
   const zone = PROVINCE_ZONE[province];
   if (!zone) return { price: null, label: "Sin tarifa" };
@@ -473,8 +473,8 @@ function updateShipping() {
   let note = "";
   if (province === "cordoba-capital") {
     if (subtotal > 35000) {
-      options += '<option value="local-free">Envío particular GRATIS (compras superiores a $35.000)</option>';
-      note = "¡Tu compra supera los $35.000! Podés recibirla con envío particular gratuito.";
+      options += '<option value="local-free">Envío GRATIS (compras superiores a $35.000)</option>';
+      note = "¡Tu compra supera los $35.000! Podés recibirla con envío gratuito.";
     } else {
       note = "En compras de hasta $35.000 no se ofrece envío gratuito. Podés retirar personalmente o enviar tu propio cadete.";
     }
@@ -483,7 +483,7 @@ function updateShipping() {
   } else if (province) {
     options += '<option value="correo-home">Correo Argentino – entrega a domicilio</option>';
     options += '<option value="correo-branch">Correo Argentino – retiro en sucursal</option>';
-    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg. El importe final de Correo puede variar si verifica otras medidas o peso.";
+    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg.";
   }
   shipEl.innerHTML = options;
   shipEl.disabled = !province;
