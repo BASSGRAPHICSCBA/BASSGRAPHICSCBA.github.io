@@ -226,7 +226,14 @@ footer{background:linear-gradient(rgba(15,23,42,0.92),rgba(15,23,42,0.96)),url('
 <div class="fg"><label>Código postal *</label><input id="cli-postal" placeholder="Ej: X5000ABC" autocomplete="postal-code"></div>
 <div class="fg"><label>Referencias para la entrega (opcional)</label><input id="cli-reference" placeholder="Ej: portón negro, entre calles..."></div>
 </div>
-<div class="fg"><label>Forma de Pago</label><select id="cli-pay"><option>Transferencia Bancaria / Alias</option><option>Link de Pago Mercado Pago</option><option>Efectivo al retirar en Córdoba</option></select></div>
+<div class="fg"><label>Forma de Pago</label><select id="cli-pay" onchange="updatePaymentDetails()"><option>Transferencia Bancaria / Alias</option><option>Link de Pago Mercado Pago</option><option>Efectivo al retirar en Córdoba</option></select></div>
+<div id="transfer-details" style="display:block;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:.85rem;margin-bottom:.8rem">
+<strong style="display:block;margin-bottom:.55rem">💳 Datos para transferencia – Naranja X</strong>
+<div style="margin-bottom:.35rem"><span style="color:#64748b;font-size:.85rem">Alias</span><br><strong id="transfer-alias" style="font-size:1.05rem">bassgraphics.cba</strong></div>
+<div style="margin-bottom:.65rem"><span style="color:#64748b;font-size:.85rem">Titular de la cuenta</span><br><strong>Diego Bassotti</strong></div>
+<button type="button" onclick="copyTransferAlias()" style="border:1px solid #cbd5e1;background:white;border-radius:7px;padding:.45rem .7rem;cursor:pointer">📋 Copiar alias</button>
+<small style="display:block;color:#64748b;margin-top:.55rem">Realizá la transferencia y enviá el comprobante por WhatsApp para confirmar tu pedido.</small>
+</div>
 <div style="background:#f1f5f9;padding:.8rem;border-radius:9px;margin-bottom:.8rem;font-size:.92rem">
 <div style="display:flex;justify-content:space-between"><span>Subtotal productos</span><strong id="cart-subtotal">$0</strong></div>
 <div style="display:flex;justify-content:space-between"><span>Envío</span><strong id="cart-shipping">A calcular</strong></div>
@@ -514,6 +521,21 @@ function remCart(i) { cart.splice(i, 1); saveCart(); }
 function openCart() { document.getElementById("modal").style.display = "flex"; renderCart(); }
 function closeCart() { document.getElementById("modal").style.display = "none"; }
 
+function updatePaymentDetails() {
+  const payEl = document.getElementById("cli-pay");
+  const details = document.getElementById("transfer-details");
+  if (details && payEl) details.style.display = payEl.value === "Transferencia Bancaria / Alias" ? "block" : "none";
+}
+
+function copyTransferAlias() {
+  const alias = "bassgraphics.cba";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(alias).then(function() { alert("Alias copiado: " + alias); }).catch(function() { prompt("Copiá el alias:", alias); });
+  } else {
+    prompt("Copiá el alias:", alias);
+  }
+}
+
 function checkoutWA() {
   if (!cart.length) return alert("Agregá al menos un producto al carrito.");
   const province = document.getElementById("cli-province").value;
@@ -542,7 +564,7 @@ function checkoutWA() {
   const lines = cart.map(function(c) { return "• " + c.qty + "x " + c.name + " (" + money(c.price * c.qty) + ")"; }).join("\n");
   const provinceName = province === "cordoba-capital" ? "Córdoba Capital" : province === "cordoba-interior" ? "Córdoba (interior)" : province;
   const address = needsAddress ? "\nDirección: " + street + " " + number + (floor ? ", " + floor : "") + "\nCódigo postal: " + postal + (reference ? "\nReferencias: " + reference : "") : "";
-  const msg = "Hola! Quiero confirmar este pedido de BassGraphics:\n\nDestinatario: " + name + (dni ? "\nDNI: " + dni.replace(/[.\s-]/g, "") : "") + "\nTeléfono: " + phone + "\nDestino: " + provinceName + " – " + city + address + "\nDetalle:\n" + lines + "\n\nSubtotal productos: " + money(subtotal) + "\nEntrega: " + shipping.label + "\nCosto de envío: " + (shipping.price === 0 ? "GRATIS / sin cargo para BassGraphics" : money(shipping.price)) + "\nTOTAL: " + money(subtotal + shipping.price) + "\nPago: " + pay;
+  const msg = "Hola! Quiero confirmar este pedido de BassGraphics:\n\nDestinatario: " + name + (dni ? "\nDNI: " + dni.replace(/[.\s-]/g, "") : "") + "\nTeléfono: " + phone + "\nDestino: " + provinceName + " – " + city + address + "\nDetalle:\n" + lines + "\n\nSubtotal productos: " + money(subtotal) + "\nEntrega: " + shipping.label + "\nCosto de envío: " + (shipping.price === 0 ? "GRATIS / sin cargo para BassGraphics" : money(shipping.price)) + "\nTOTAL: " + money(subtotal + shipping.price) + "\nPago: " + pay + (pay === "Transferencia Bancaria / Alias" ? "\nDatos para transferir: Alias bassgraphics.cba – Naranja X – Titular: Diego Bassotti" : "");
   window.open("https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(msg), "_blank");
 }
 let volCm3 = 0, dim = { x: 0, y: 0, z: 0 }, fname = "", tris = new Array(), animId = null, lastUnitPrice = 0;
@@ -553,7 +575,7 @@ drop.ondragleave = function() { drop.style.borderColor = "#94a3b8"; };
 drop.ondrop = function(e) { e.preventDefault(); if (e.dataTransfer.files.length) readSTL(e.dataTransfer.files[0]); };
 finput.onchange = function(e) { if (e.target.files.length) readSTL(e.target.files[0]); };
 
-window.onload = function() { saveCart(); loadFromSheets(); };
+window.onload = function() { updatePaymentDetails(); saveCart(); loadFromSheets(); };
 
 function readSTL(file) {
 fname = file.name;
