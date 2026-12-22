@@ -488,7 +488,7 @@ function updateShipping() {
   } else if (province) {
     options += '<option value="correo-home">Correo Argentino – entrega a domicilio</option>';
     options += '<option value="correo-branch">Correo Argentino – retiro en sucursal</option>';
-    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg e incluye el 10% adicional. El importe final de Correo puede variar si verifica otras medidas o peso.";
+    note = "Tarifa fija estimada por zona, calculada sobre un paquete de referencia de hasta 3 kg. El importe final de Correo puede variar si verifica otras medidas o peso.";
   }
   shipEl.innerHTML = options;
   shipEl.disabled = !province;
